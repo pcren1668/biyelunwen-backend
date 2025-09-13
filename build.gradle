@@ -1,0 +1,118 @@
+buildscript {
+    ext {
+        springBootVersion = '2.7.18'
+    }
+    repositories {
+        mavenCentral()
+        maven {
+            url 'https://mirrors.huaweicloud.com/repository/maven/'
+        }
+        maven {
+            url = uri("https://plugins.gradle.org/m2/")
+        }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+    }
+    dependencies {
+        classpath("org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:5.0.0.4638")
+        classpath("org.springframework.boot:spring-boot-gradle-plugin:${springBootVersion}")
+    }
+}
+
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.0.13.RELEASE'
+}
+
+apply plugin: "org.sonarqube"
+
+[compileJava, compileTestJava, javadoc]*.options*.encoding = 'UTF-8'
+
+
+jar.enabled = true
+bootJar.enabled = true
+group 'com.pc.sz'
+
+
+configurations {
+    developmentOnly
+    runtimeClasspath {
+        extendsFrom developmentOnly
+    }
+    compileonly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    maven {
+        url 'https://mirrors.huaweicloud.com/repository/maven/'
+    }
+    maven {
+        url 'https://developer.huawei.com/repo/'
+    }
+    mavenCentral()
+    maven {
+        url = uri("https://plugins.gradle.org/m2/")
+    }
+    maven { url 'https://maven.aliyun.com/repository/public' }
+}
+
+dependencies {
+// 修正MySQL驱动版本
+    runtimeOnly 'mysql:mysql-connector-java:8.0.27'
+
+    // Spring Boot基础依赖
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // Swagger文档服务
+    implementation 'io.springfox:springfox-boot-starter:3.0.0'
+    implementation 'io.springfox:springfox-swagger-ui:3.0.0'
+    implementation 'com.github.xiaoymin:knife4j-spring-boot-starter:2.0.4'
+
+    implementation "com.bmuschko:gradle-docker-plugin:6.6.1"
+    implementation "com.google.guava:guava:32.0.0-jre"
+    implementation "net.bytebuddy:byte-buddy:1.10.13"
+    implementation "org.javassist:javassist:3.27.0-GA"
+    implementation 'javax.xml.ws:jaxws-api:2.3.1'
+
+    implementation 'com.baomidou:mybatis-plus:3.3.2'          // MyBatis-Plus核心
+    implementation 'com.baomidou:mybatisplus-spring-boot-starter:1.0.5' // Spring Boot集成
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:2.2.2' // MyBatis官方集成
+
+    implementation 'commons-pool:commons-pool:1.5.4'
+    implementation 'org.apache.commons:commons-pool2'
+    implementation 'org.apache.commons:commons-lang3'
+    implementation 'com.alibaba:fastjson:1.2.8'
+
+    implementation 'com.baidu.aip:java-sdk:4.4.1'
+
+    implementation 'org.apache.poi:poi:3.11'
+    implementation 'org.apache.poi:poi-ooxml:3.11'
+    implementation 'org.apache.httpcomponents:httpclient:4.5.2'
+    implementation 'cn.hutool:hutool-all:5.8.29'
+
+    implementation 'com.mashape.unirest:unirest-java:1.4.9'
+    implementation 'org.projectlombok:lombok:1.18.10'
+    compileonly 'org.projectlombok:lombok:1.18.10'
+
+    annotationProcessor "org.springframework.boot:spring-boot-configuration-processor"
+    annotationProcessor 'org.projectlombok:lombok:1.18.10'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.7.0'
+    testCompileOnly 'org.projectlombok:lombok:1.18.10'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.10'
+    testImplementation 'org.mockito:mockito-core:3.6.28'
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}
+
