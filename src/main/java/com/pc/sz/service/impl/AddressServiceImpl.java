@@ -1,16 +1,15 @@
 package com.pc.sz.service.impl;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.Page;
-import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.pc.sz.dao.AddressDao;
 import com.pc.sz.entity.AddressEntity;
 import com.pc.sz.entity.view.AddressView;
 import com.pc.sz.entity.vo.AddressVO;
 import com.pc.sz.service.AddressService;
 import com.pc.sz.utils.PageUtils;
-import com.pc.sz.utils.Query;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,23 +17,25 @@ import java.util.Map;
 
 @Service("addressService")
 public class AddressServiceImpl extends ServiceImpl<AddressDao, AddressEntity> implements AddressService {
-	
-	
+
     @Override
-    public PageUtils queryPage(Map<String, Object> params) {
-        Page<AddressEntity> page = this.selectPage(
-                new Query<AddressEntity>(params).getPage(),
-                new EntityWrapper<AddressEntity>()
-        );
-        return new PageUtils(page);
+    public IPage<AddressEntity> queryPage(Map<String, Object> params) {
+        Page<AddressEntity> page = new Page<>(1, 10); // 默认分页参数
+        // 如果需要使用 Query 工具类，请确保其也已适配新版本
+        // Page<AddressEntity> page = new Query<AddressEntity>(params).getPage();
+
+        IPage<AddressEntity> result = this.page(page);
+        return result;
     }
     
     @Override
 	public PageUtils queryPage(Map<String, Object> params, Wrapper<AddressEntity> wrapper) {
-		  Page<AddressView> page =new Query<AddressView>(params).getPage();
-	        page.setRecords(baseMapper.selectListView(page,wrapper));
-	    	PageUtils pageUtil = new PageUtils(page);
-	    	return pageUtil;
+        // 如果需要使用 Query 工具类，请确保其也已适配新版本
+        // Page<AddressView> page = new Query<AddressView>(params).getPage();
+        Page<AddressView> page = new Page<>(1, 10); // 默认分页参数
+
+        IPage<AddressView> result = baseMapper.selectListView(page, wrapper);
+        return new PageUtils((Page<?>) result);
  	}
 
     
@@ -57,6 +58,4 @@ public class AddressServiceImpl extends ServiceImpl<AddressDao, AddressEntity> i
 	public AddressView selectView(Wrapper<AddressEntity> wrapper) {
 		return baseMapper.selectView(wrapper);
 	}
-
-
 }

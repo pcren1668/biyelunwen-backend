@@ -1,8 +1,7 @@
 
 package com.pc.sz.utils;
 
-import com.baomidou.mybatisplus.plugins.Page;
-
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
@@ -15,11 +14,11 @@ public class PageUtils implements Serializable {
 	//总记录数
 	private long total;
 	//每页记录数
-	private int pageSize;
+	private long pageSize;
 	//总页数
 	private long totalPage;
 	//当前页数
-	private int currPage;
+	private long currPage;
 	//列表数据
 	private List<?> list;
 	
@@ -30,12 +29,12 @@ public class PageUtils implements Serializable {
 	 * @param pageSize    每页记录数
 	 * @param currPage    当前页数
 	 */
-	public PageUtils(List<?> list, int totalCount, int pageSize, int currPage) {
+	public PageUtils(List<?> list, long totalCount, long pageSize, long currPage) {
 		this.list = list;
 		this.total = totalCount;
 		this.pageSize = pageSize;
 		this.currPage = currPage;
-		this.totalPage = (int)Math.ceil((double)totalCount/pageSize);
+		this.totalPage = (long)Math.ceil((double)totalCount/pageSize);
 	}
 
 	/**
@@ -53,24 +52,31 @@ public class PageUtils implements Serializable {
 	 * 空数据的分页
 	 */
 	public PageUtils(Map<String, Object> params) {
- 		Page page =new Query(params).getPage();
-		new PageUtils(page);
+		// 注意：如果Query类也需要适配，请确保其已经更新
+ 		Page<?> page = new Query<>(params).getPage();
+		// 修复构造函数调用问题
+		PageUtils pageUtils = new PageUtils(page);
+		// 复制属性
+		this.list = pageUtils.getList();
+		this.total = pageUtils.getTotal();
+		this.pageSize = pageUtils.getPageSize();
+		this.currPage = pageUtils.getCurrPage();
+		this.totalPage = pageUtils.getTotalPage();
 	}
 
-	 
-	public int getPageSize() {
+	public long getPageSize() {
 		return pageSize;
 	}
 
-	public void setPageSize(int pageSize) {
+	public void setPageSize(long pageSize) {
 		this.pageSize = pageSize;
 	}
 
-	public int getCurrPage() {
+	public long getCurrPage() {
 		return currPage;
 	}
 
-	public void setCurrPage(int currPage) {
+	public void setCurrPage(long currPage) {
 		this.currPage = currPage;
 	}
 
@@ -97,5 +103,4 @@ public class PageUtils implements Serializable {
 	public void setTotal(long total) {
 		this.total = total;
 	}
-	
 }

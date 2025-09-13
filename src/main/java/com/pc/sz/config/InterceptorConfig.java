@@ -10,21 +10,21 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupp
 @Configuration
 public class InterceptorConfig extends WebMvcConfigurationSupport{
 	
-/*	@Bean
+	@Bean
     public AuthorizationInterceptor getAuthorizationInterceptor() {
-      //  return new AuthorizationInterceptor();
-    }*/
+        return new AuthorizationInterceptor();
+    }
 	
-/*	@Override
+	@Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(getAuthorizationInterceptor()).addPathPatterns("/**").excludePathPatterns("/static/**");
         super.addInterceptors(registry);
 	}
-	*/
+
 	/**
 	 * springboot 2.0配置WebMvcConfigurationSupport之后，会导致默认配置被覆盖，要访问静态资源需要重写addResourceHandlers方法
 	 */
-/*	@Override
+	@Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
 		registry.addResourceHandler("/**")
         .addResourceLocations("classpath:/resources/")
@@ -34,5 +34,5 @@ public class InterceptorConfig extends WebMvcConfigurationSupport{
         .addResourceLocations("classpath:/front-pc/")
         .addResourceLocations("classpath:/public/");
 		super.addResourceHandlers(registry);
-    }*/
+    }
 }

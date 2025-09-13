@@ -2,7 +2,7 @@ package com.pc.sz.controller;
 
 import com.bmuschko.gradle.docker.shaded.org.apache.commons.io.FileUtils;
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.ConfigEntity;
 import com.pc.sz.entity.EIException;
 import com.pc.sz.service.ConfigService;
@@ -64,7 +64,7 @@ public class FileController{
  		 */
 //		FileUtils.copyFile(dest, new File("D:\\springbootq33sd\\src\\main\\resources\\static\\upload"+"/"+fileName)); /**修改了路径以后请将该行最前面的//注释去掉**/
 		if(StringUtils.isNotBlank(type) && type.equals("1")) {
-			ConfigEntity configEntity = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "faceFile"));
+			ConfigEntity configEntity = configService.getOne(new QueryWrapper<ConfigEntity>().eq("name", "faceFile"));
 			if(configEntity==null) {
 				configEntity = new ConfigEntity();
 				configEntity.setName("faceFile");
@@ -72,7 +72,7 @@ public class FileController{
 			} else {
 				configEntity.setValue(fileName);
 			}
-			configService.insertOrUpdate(configEntity);
+			configService.saveOrUpdate(configEntity);
 		}
 		return R.ok().put("file", fileName);
 	}

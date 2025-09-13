@@ -1,15 +1,11 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.pc.sz.entity.AddressEntity;
 import com.pc.sz.entity.view.AddressView;
 import com.pc.sz.service.AddressService;
-import com.pc.sz.utils.DeSensUtil;
-import com.pc.sz.utils.MPUtil;
-import com.pc.sz.utils.PageUtils;
-import com.pc.sz.utils.R;
 import com.pc.sz.utils.DeSensUtil;
 import com.pc.sz.utils.MPUtil;
 import com.pc.sz.utils.PageUtils;
@@ -52,11 +48,11 @@ public class AddressController {
             address.setUserid((Long) request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<AddressEntity> ew = new EntityWrapper<AddressEntity>();
+        QueryWrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>();
 
 
         //查询结果
-        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, address), params), params));
+        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, address), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page, deSens);
@@ -73,10 +69,10 @@ public class AddressController {
             address.setUserid((Long) request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<AddressEntity> ew = new EntityWrapper<AddressEntity>();
+        QueryWrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>();
 
         //查询结果
-        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, address), params), params));
+        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, address), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page, deSens);
@@ -89,9 +85,9 @@ public class AddressController {
      */
     @RequestMapping("/lists")
     public R list(AddressEntity address) {
-        EntityWrapper<AddressEntity> ew = new EntityWrapper<AddressEntity>();
-        ew.allEq(MPUtil.allEQMapPre(address, "address"));
-        return R.ok().put("data", addressService.selectListView(ew));
+        QueryWrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>();
+        wrapper.allEq(MPUtil.allEQMapPre(address, "address"));
+        return R.ok().put("data", addressService.selectListView(wrapper));
     }
 
     /**
@@ -99,9 +95,9 @@ public class AddressController {
      */
     @RequestMapping("/query")
     public R query(AddressEntity address) {
-        EntityWrapper<AddressEntity> ew = new EntityWrapper<AddressEntity>();
-        ew.allEq(MPUtil.allEQMapPre(address, "address"));
-        AddressView addressView = addressService.selectView(ew);
+        QueryWrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>();
+        wrapper.allEq(MPUtil.allEQMapPre(address, "address"));
+        AddressView addressView = addressService.selectView(wrapper);
         return R.ok("查询地址成功").put("data", addressView);
     }
 
@@ -110,7 +106,7 @@ public class AddressController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id) {
-        AddressEntity address = addressService.selectById(id);
+        AddressEntity address = addressService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(address, deSens);
@@ -123,7 +119,7 @@ public class AddressController {
     @IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id) {
-        AddressEntity address = addressService.selectById(id);
+        AddressEntity address = addressService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(address, deSens);
@@ -140,10 +136,10 @@ public class AddressController {
         address.setUserid((Long) request.getSession().getAttribute("userId"));
         Long userId = (Long) request.getSession().getAttribute("userId");
         if (address.getIsdefault().equals("是")) {
-            addressService.updateForSet("isdefault='否'", new EntityWrapper<AddressEntity>().eq("userid", userId));
+            addressService.update(new QueryWrapper<AddressEntity>().eq("userid", userId).eq("isdefault", "否"));
         }
         address.setUserid(userId);
-        addressService.insert(address);
+        addressService.save(address);
         return R.ok().put("data", address.getId());
     }
 
@@ -156,10 +152,10 @@ public class AddressController {
         address.setUserid((Long) request.getSession().getAttribute("userId"));
         Long userId = (Long) request.getSession().getAttribute("userId");
         if (address.getIsdefault().equals("是")) {
-            addressService.updateForSet("isdefault='否'", new EntityWrapper<AddressEntity>().eq("userid", userId));
+            addressService.update(new QueryWrapper<AddressEntity>().eq("userid", userId).eq("isdefault", "否"));
         }
         address.setUserid(userId);
-        addressService.insert(address);
+        addressService.save(address);
         return R.ok().put("data", address.getId());
     }
 
@@ -170,7 +166,7 @@ public class AddressController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username) {
-        AddressEntity address = addressService.selectOne(new EntityWrapper<AddressEntity>().eq("", username));
+        AddressEntity address = addressService.getOne(new QueryWrapper<AddressEntity>().eq("", username));
         return R.ok().put("data", address);
     }
 
@@ -184,7 +180,7 @@ public class AddressController {
     public R update(@RequestBody AddressEntity address, HttpServletRequest request) {
         //ValidatorUtils.validateEntity(address);
         if (address.getIsdefault().equals("是")) {
-            addressService.updateForSet("isdefault='否'", new EntityWrapper<AddressEntity>().eq("userid", request.getSession().getAttribute("userId")));
+            addressService.update(new QueryWrapper<AddressEntity>().eq("userid", request.getSession().getAttribute("userId")).eq("isdefault", "否"));
         }
         //全部更新
         addressService.updateById(address);
@@ -197,8 +193,8 @@ public class AddressController {
      */
     @RequestMapping("/default")
     public R defaultAddress(HttpServletRequest request) {
-        Wrapper<AddressEntity> wrapper = new EntityWrapper<AddressEntity>().eq("isdefault", "是").eq("userid", request.getSession().getAttribute("userId"));
-        AddressEntity address = addressService.selectOne(wrapper);
+        Wrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>().eq("isdefault", "是").eq("userid", request.getSession().getAttribute("userId"));
+        AddressEntity address = addressService.getOne(wrapper);
         return R.ok().put("data", address);
     }
 
@@ -207,7 +203,7 @@ public class AddressController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids) {
-        addressService.deleteBatchIds(Arrays.asList(ids));
+        addressService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
 
@@ -217,7 +213,7 @@ public class AddressController {
     @IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params, AddressEntity address, HttpServletRequest request, String pre) {
-        EntityWrapper<AddressEntity> ew = new EntityWrapper<AddressEntity>();
+        QueryWrapper<AddressEntity> wrapper = new QueryWrapper<AddressEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
@@ -237,9 +233,7 @@ public class AddressController {
         params.put("sort", "clicktime");
         params.put("order", "desc");
 
-        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, address), params), params));
+        PageUtils page = addressService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, address), params), params));
         return R.ok().put("data", page);
     }
-
-
 }

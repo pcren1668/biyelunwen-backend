@@ -1,7 +1,7 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.StoreupEntity;
 import com.pc.sz.entity.view.StoreupView;
 import com.pc.sz.service.StoreupService;
@@ -35,13 +35,6 @@ public class StoreupController {
 
 
 
-
-
-
-    
-
-
-
     /**
      * 后台列表
      */
@@ -52,7 +45,7 @@ public class StoreupController {
             storeup.setUserid((Long)request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<StoreupEntity> ew = new EntityWrapper<StoreupEntity>();
+        QueryWrapper<StoreupEntity> ew = new QueryWrapper<StoreupEntity>();
 
 
         //查询结果
@@ -71,7 +64,7 @@ public class StoreupController {
     public R list(@RequestParam Map<String, Object> params,StoreupEntity storeup, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<StoreupEntity> ew = new EntityWrapper<StoreupEntity>();
+        QueryWrapper<StoreupEntity> ew = new QueryWrapper<StoreupEntity>();
 
         //查询结果
 		PageUtils page = storeupService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, storeup), params), params));
@@ -88,7 +81,7 @@ public class StoreupController {
      */
     @RequestMapping("/lists")
     public R list( StoreupEntity storeup){
-       	EntityWrapper<StoreupEntity> ew = new EntityWrapper<StoreupEntity>();
+       	QueryWrapper<StoreupEntity> ew = new QueryWrapper<StoreupEntity>();
       	ew.allEq(MPUtil.allEQMapPre( storeup, "storeup")); 
         return R.ok().put("data", storeupService.selectListView(ew));
     }
@@ -98,7 +91,7 @@ public class StoreupController {
      */
     @RequestMapping("/query")
     public R query(StoreupEntity storeup){
-        EntityWrapper< StoreupEntity> ew = new EntityWrapper< StoreupEntity>();
+        QueryWrapper< StoreupEntity> ew = new QueryWrapper< StoreupEntity>();
  		ew.allEq(MPUtil.allEQMapPre( storeup, "storeup")); 
 		StoreupView storeupView =  storeupService.selectView(ew);
 		return R.ok("查询收藏表成功").put("data", storeupView);
@@ -109,7 +102,7 @@ public class StoreupController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        StoreupEntity storeup = storeupService.selectById(id);
+        StoreupEntity storeup = storeupService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(storeup,deSens);
@@ -122,7 +115,7 @@ public class StoreupController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        StoreupEntity storeup = storeupService.selectById(id);
+        StoreupEntity storeup = storeupService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(storeup,deSens);
@@ -139,7 +132,7 @@ public class StoreupController {
     public R save(@RequestBody StoreupEntity storeup, HttpServletRequest request){
         //ValidatorUtils.validateEntity(storeup);
     	storeup.setUserid((Long)request.getSession().getAttribute("userId"));
-        storeupService.insert(storeup);
+        storeupService.save(storeup);
         return R.ok().put("data",storeup.getId());
     }
     
@@ -149,7 +142,7 @@ public class StoreupController {
     @RequestMapping("/add")
     public R add(@RequestBody StoreupEntity storeup, HttpServletRequest request){
         //ValidatorUtils.validateEntity(storeup);
-        storeupService.insert(storeup);
+        storeupService.save(storeup);
         return R.ok().put("data",storeup.getId());
     }
 
@@ -161,7 +154,7 @@ public class StoreupController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        StoreupEntity storeup = storeupService.selectOne(new EntityWrapper<StoreupEntity>().eq("", username));
+        StoreupEntity storeup = storeupService.getOne(new QueryWrapper<StoreupEntity>().eq("", username));
         return R.ok().put("data", storeup);
     }
 
@@ -188,7 +181,7 @@ public class StoreupController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        storeupService.deleteBatchIds(Arrays.asList(ids));
+        storeupService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     
@@ -198,7 +191,7 @@ public class StoreupController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,StoreupEntity storeup, HttpServletRequest request,String pre){
-        EntityWrapper<StoreupEntity> ew = new EntityWrapper<StoreupEntity>();
+        QueryWrapper<StoreupEntity> ew = new QueryWrapper<StoreupEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数

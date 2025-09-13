@@ -1,7 +1,7 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.ShangpinfenleiEntity;
 import com.pc.sz.entity.view.ShangpinfenleiView;
 import com.pc.sz.service.ShangpinfenleiService;
@@ -47,7 +47,7 @@ public class ShangpinfenleiController {
     public R page(@RequestParam Map<String, Object> params,ShangpinfenleiEntity shangpinfenlei,
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<ShangpinfenleiEntity> ew = new EntityWrapper<ShangpinfenleiEntity>();
+        QueryWrapper<ShangpinfenleiEntity> ew = new QueryWrapper<ShangpinfenleiEntity>();
 
 
         //查询结果
@@ -66,7 +66,7 @@ public class ShangpinfenleiController {
     public R list(@RequestParam Map<String, Object> params,ShangpinfenleiEntity shangpinfenlei, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<ShangpinfenleiEntity> ew = new EntityWrapper<ShangpinfenleiEntity>();
+        QueryWrapper<ShangpinfenleiEntity> ew = new QueryWrapper<ShangpinfenleiEntity>();
 
         //查询结果
 		PageUtils page = shangpinfenleiService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, shangpinfenlei), params), params));
@@ -83,7 +83,7 @@ public class ShangpinfenleiController {
      */
     @RequestMapping("/lists")
     public R list( ShangpinfenleiEntity shangpinfenlei){
-       	EntityWrapper<ShangpinfenleiEntity> ew = new EntityWrapper<ShangpinfenleiEntity>();
+       	QueryWrapper<ShangpinfenleiEntity> ew = new QueryWrapper<ShangpinfenleiEntity>();
       	ew.allEq(MPUtil.allEQMapPre( shangpinfenlei, "shangpinfenlei")); 
         return R.ok().put("data", shangpinfenleiService.selectListView(ew));
     }
@@ -93,7 +93,7 @@ public class ShangpinfenleiController {
      */
     @RequestMapping("/query")
     public R query(ShangpinfenleiEntity shangpinfenlei){
-        EntityWrapper< ShangpinfenleiEntity> ew = new EntityWrapper< ShangpinfenleiEntity>();
+        QueryWrapper< ShangpinfenleiEntity> ew = new QueryWrapper< ShangpinfenleiEntity>();
  		ew.allEq(MPUtil.allEQMapPre( shangpinfenlei, "shangpinfenlei")); 
 		ShangpinfenleiView shangpinfenleiView =  shangpinfenleiService.selectView(ew);
 		return R.ok("查询商品分类成功").put("data", shangpinfenleiView);
@@ -104,7 +104,7 @@ public class ShangpinfenleiController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        ShangpinfenleiEntity shangpinfenlei = shangpinfenleiService.selectById(id);
+        ShangpinfenleiEntity shangpinfenlei = shangpinfenleiService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(shangpinfenlei,deSens);
@@ -117,7 +117,7 @@ public class ShangpinfenleiController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        ShangpinfenleiEntity shangpinfenlei = shangpinfenleiService.selectById(id);
+        ShangpinfenleiEntity shangpinfenlei = shangpinfenleiService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(shangpinfenlei,deSens);
@@ -133,7 +133,7 @@ public class ShangpinfenleiController {
     @RequestMapping("/save")
     public R save(@RequestBody ShangpinfenleiEntity shangpinfenlei, HttpServletRequest request){
         //ValidatorUtils.validateEntity(shangpinfenlei);
-        shangpinfenleiService.insert(shangpinfenlei);
+        shangpinfenleiService.save(shangpinfenlei);
         return R.ok().put("data",shangpinfenlei.getId());
     }
     
@@ -143,7 +143,7 @@ public class ShangpinfenleiController {
     @RequestMapping("/add")
     public R add(@RequestBody ShangpinfenleiEntity shangpinfenlei, HttpServletRequest request){
         //ValidatorUtils.validateEntity(shangpinfenlei);
-        shangpinfenleiService.insert(shangpinfenlei);
+        shangpinfenleiService.save(shangpinfenlei);
         return R.ok().put("data",shangpinfenlei.getId());
     }
 
@@ -172,7 +172,7 @@ public class ShangpinfenleiController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        shangpinfenleiService.deleteBatchIds(Arrays.asList(ids));
+        shangpinfenleiService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     

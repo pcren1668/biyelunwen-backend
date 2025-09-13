@@ -1,7 +1,7 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.DiscussgouwushangchengEntity;
 import com.pc.sz.entity.view.DiscussgouwushangchengView;
 import com.pc.sz.service.DiscussgouwushangchengService;
@@ -49,7 +49,7 @@ public class DiscussgouwushangchengController {
     public R page(@RequestParam Map<String, Object> params,DiscussgouwushangchengEntity discussgouwushangcheng,
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<DiscussgouwushangchengEntity> ew = new EntityWrapper<DiscussgouwushangchengEntity>();
+        QueryWrapper<DiscussgouwushangchengEntity> ew = new QueryWrapper<DiscussgouwushangchengEntity>();
 
 
         //查询结果
@@ -68,7 +68,7 @@ public class DiscussgouwushangchengController {
     public R list(@RequestParam Map<String, Object> params,DiscussgouwushangchengEntity discussgouwushangcheng, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<DiscussgouwushangchengEntity> ew = new EntityWrapper<DiscussgouwushangchengEntity>();
+        QueryWrapper<DiscussgouwushangchengEntity> ew = new QueryWrapper<DiscussgouwushangchengEntity>();
 
         //查询结果
 		PageUtils page = discussgouwushangchengService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, discussgouwushangcheng), params), params));
@@ -85,7 +85,7 @@ public class DiscussgouwushangchengController {
      */
     @RequestMapping("/lists")
     public R list( DiscussgouwushangchengEntity discussgouwushangcheng){
-       	EntityWrapper<DiscussgouwushangchengEntity> ew = new EntityWrapper<DiscussgouwushangchengEntity>();
+       	QueryWrapper<DiscussgouwushangchengEntity> ew = new QueryWrapper<DiscussgouwushangchengEntity>();
       	ew.allEq(MPUtil.allEQMapPre( discussgouwushangcheng, "discussgouwushangcheng")); 
         return R.ok().put("data", discussgouwushangchengService.selectListView(ew));
     }
@@ -95,7 +95,7 @@ public class DiscussgouwushangchengController {
      */
     @RequestMapping("/query")
     public R query(DiscussgouwushangchengEntity discussgouwushangcheng){
-        EntityWrapper< DiscussgouwushangchengEntity> ew = new EntityWrapper< DiscussgouwushangchengEntity>();
+        QueryWrapper< DiscussgouwushangchengEntity> ew = new QueryWrapper< DiscussgouwushangchengEntity>();
  		ew.allEq(MPUtil.allEQMapPre( discussgouwushangcheng, "discussgouwushangcheng")); 
 		DiscussgouwushangchengView discussgouwushangchengView =  discussgouwushangchengService.selectView(ew);
 		return R.ok("查询购物商城评论表成功").put("data", discussgouwushangchengView);
@@ -106,7 +106,7 @@ public class DiscussgouwushangchengController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.selectById(id);
+        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(discussgouwushangcheng,deSens);
@@ -119,7 +119,7 @@ public class DiscussgouwushangchengController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.selectById(id);
+        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(discussgouwushangcheng,deSens);
@@ -135,7 +135,7 @@ public class DiscussgouwushangchengController {
     @RequestMapping("/save")
     public R save(@RequestBody DiscussgouwushangchengEntity discussgouwushangcheng, HttpServletRequest request){
         //ValidatorUtils.validateEntity(discussgouwushangcheng);
-        discussgouwushangchengService.insert(discussgouwushangcheng);
+        discussgouwushangchengService.save(discussgouwushangcheng);
         return R.ok().put("data",discussgouwushangcheng.getId());
     }
     
@@ -145,7 +145,7 @@ public class DiscussgouwushangchengController {
     @RequestMapping("/add")
     public R add(@RequestBody DiscussgouwushangchengEntity discussgouwushangcheng, HttpServletRequest request){
         //ValidatorUtils.validateEntity(discussgouwushangcheng);
-        discussgouwushangchengService.insert(discussgouwushangcheng);
+        discussgouwushangchengService.save(discussgouwushangcheng);
         return R.ok().put("data",discussgouwushangcheng.getId());
     }
 
@@ -157,7 +157,7 @@ public class DiscussgouwushangchengController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.selectOne(new EntityWrapper<DiscussgouwushangchengEntity>().eq("", username));
+        DiscussgouwushangchengEntity discussgouwushangcheng = discussgouwushangchengService.getOne(new QueryWrapper<DiscussgouwushangchengEntity>().eq("", username));
         return R.ok().put("data", discussgouwushangcheng);
     }
 
@@ -184,7 +184,7 @@ public class DiscussgouwushangchengController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        discussgouwushangchengService.deleteBatchIds(Arrays.asList(ids));
+        discussgouwushangchengService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     
@@ -194,7 +194,7 @@ public class DiscussgouwushangchengController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,DiscussgouwushangchengEntity discussgouwushangcheng, HttpServletRequest request,String pre){
-        EntityWrapper<DiscussgouwushangchengEntity> ew = new EntityWrapper<DiscussgouwushangchengEntity>();
+        QueryWrapper<DiscussgouwushangchengEntity> ew = new QueryWrapper<DiscussgouwushangchengEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数

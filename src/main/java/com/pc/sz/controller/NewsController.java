@@ -1,6 +1,6 @@
 package com.pc.sz.controller;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.annotation.IgnoreAuth;
 import com.pc.sz.entity.NewsEntity;
 import com.pc.sz.entity.StoreupEntity;
@@ -22,8 +22,8 @@ import java.util.*;
 /**
  * 通知公告
  * 后端接口
- * @author 
- * @email 
+ * @author
+ * @email
  * @date 2025-04-07 19:06:44
  */
 @RestController
@@ -36,85 +36,75 @@ public class NewsController {
     private StoreupService storeupService;
 
 
-
-
-
-    
-
-
-
     /**
      * 后台列表
      */
     @RequestMapping("/page")
     public R page(@RequestParam Map<String, Object> params,NewsEntity news,
-		HttpServletRequest request){
+                  HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<NewsEntity> ew = new EntityWrapper<NewsEntity>();
-
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
 
         //查询结果
-		PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, news), params), params));
+        PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, news), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
         return R.ok().put("data", page);
     }
-    
+
     /**
      * 前台列表
      */
-	@IgnoreAuth
+    @IgnoreAuth
     @RequestMapping("/list")
-    public R list(@RequestParam Map<String, Object> params,NewsEntity news, 
-		HttpServletRequest request){
+    public R list(@RequestParam Map<String, Object> params,NewsEntity news,
+                  HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<NewsEntity> ew = new EntityWrapper<NewsEntity>();
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
 
         //查询结果
-		PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, news), params), params));
+        PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, news), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
         return R.ok().put("data", page);
     }
 
-
-
-	/**
+    /**
      * 列表
      */
     @RequestMapping("/lists")
     public R list( NewsEntity news){
-       	EntityWrapper<NewsEntity> ew = new EntityWrapper<NewsEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( news, "news")); 
-        return R.ok().put("data", newsService.selectListView(ew));
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
+        wrapper.allEq(MPUtil.allEQMapPre( news, "news"));
+        return R.ok().put("data", newsService.selectListView(wrapper));
     }
 
-	 /**
+    /**
      * 查询
      */
     @RequestMapping("/query")
     public R query(NewsEntity news){
-        EntityWrapper< NewsEntity> ew = new EntityWrapper< NewsEntity>();
- 		ew.allEq(MPUtil.allEQMapPre( news, "news")); 
-		NewsView newsView =  newsService.selectView(ew);
-		return R.ok("查询通知公告成功").put("data", newsView);
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
+        wrapper.allEq(MPUtil.allEQMapPre( news, "news"));
+        NewsView newsView =  newsService.selectView(wrapper);
+        return R.ok("查询通知公告成功").put("data", newsView);
     }
-	
+
     /**
      * 后台详情
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        NewsEntity news = newsService.selectById(id);
+        NewsEntity news = newsService.getById(id);
         if(null==news.getClicknum()){
             news.setClicknum(0);
         }
-		news.setClicknum(news.getClicknum()+1);
-		news.setClicktime(new Date());
-		newsService.updateById(news);
-        news = newsService.selectView(new EntityWrapper<NewsEntity>().eq("id", id));
+        news.setClicknum(news.getClicknum()+1);
+        news.setClicktime(new Date());
+        newsService.updateById(news);
+        news = newsService.selectView(new QueryWrapper<NewsEntity>().eq("id", id));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(news,deSens);
@@ -124,23 +114,23 @@ public class NewsController {
     /**
      * 前台详情
      */
-	@IgnoreAuth
+    @IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        NewsEntity news = newsService.selectById(id);
+        NewsEntity news = newsService.getById(id);
         if(null==news.getClicknum()){
             news.setClicknum(0);
         }
-		news.setClicknum(news.getClicknum()+1);
-		news.setClicktime(new Date());
-		newsService.updateById(news);
-        news = newsService.selectView(new EntityWrapper<NewsEntity>().eq("id", id));
+        news.setClicknum(news.getClicknum()+1);
+        news.setClicktime(new Date());
+        newsService.updateById(news);
+        news = newsService.selectView(new QueryWrapper<NewsEntity>().eq("id", id));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(news,deSens);
         return R.ok().put("data", news);
     }
-    
+
 
 
     /**
@@ -148,11 +138,11 @@ public class NewsController {
      */
     @RequestMapping("/thumbsup/{id}")
     public R vote(@PathVariable("id") String id,String type){
-        NewsEntity news = newsService.selectById(id);
+        NewsEntity news = newsService.getById(id);
         if(type.equals("1")) {
-        	news.setThumbsupnum(news.getThumbsupnum()+1);
+            news.setThumbsupnum(news.getThumbsupnum()+1);
         } else {
-        	news.setCrazilynum(news.getCrazilynum()+1);
+            news.setCrazilynum(news.getCrazilynum()+1);
         }
         newsService.updateById(news);
         return R.ok("投票成功");
@@ -164,29 +154,29 @@ public class NewsController {
     @RequestMapping("/save")
     public R save(@RequestBody NewsEntity news, HttpServletRequest request){
         //ValidatorUtils.validateEntity(news);
-        newsService.insert(news);
+        newsService.save(news);
         return R.ok().put("data",news.getId());
     }
-    
+
     /**
      * 前台保存
      */
     @RequestMapping("/add")
     public R add(@RequestBody NewsEntity news, HttpServletRequest request){
         //ValidatorUtils.validateEntity(news);
-        newsService.insert(news);
+        newsService.save(news);
         return R.ok().put("data",news.getId());
     }
 
 
 
-     /**
+    /**
      * 获取用户密保
      */
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        NewsEntity news = newsService.selectOne(new EntityWrapper<NewsEntity>().eq("", username));
+        NewsEntity news = newsService.getOne(new QueryWrapper<NewsEntity>().eq("", username));
         return R.ok().put("data", news);
     }
 
@@ -204,46 +194,42 @@ public class NewsController {
         return R.ok();
     }
 
-
-
-    
-
     /**
      * 删除
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        newsService.deleteBatchIds(Arrays.asList(ids));
+        newsService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
-    
-	/**
+
+    /**
      * 前台智能排序
      */
-	@IgnoreAuth
+    @IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,NewsEntity news, HttpServletRequest request,String pre){
-        EntityWrapper<NewsEntity> ew = new EntityWrapper<NewsEntity>();
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
-		Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-		while (it.hasNext()) {
-			Map.Entry<String, Object> entry = it.next();
-			String key = entry.getKey();
-			String newKey = entry.getKey();
-			if (pre.endsWith(".")) {
-				newMap.put(pre + newKey, entry.getValue());
-			} else if (StringUtils.isEmpty(pre)) {
-				newMap.put(newKey, entry.getValue());
-			} else {
-				newMap.put(pre + "." + newKey, entry.getValue());
-			}
-		}
-		params.put("sort", "clicknum");
+        Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<String, Object> entry = it.next();
+            String key = entry.getKey();
+            String newKey = entry.getKey();
+            if (pre.endsWith(".")) {
+                newMap.put(pre + newKey, entry.getValue());
+            } else if (StringUtils.isEmpty(pre)) {
+                newMap.put(newKey, entry.getValue());
+            } else {
+                newMap.put(pre + "." + newKey, entry.getValue());
+            }
+        }
+        params.put("sort", "clicknum");
         params.put("order", "desc");
 
-		PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, news), params), params));
+        PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, news), params), params));
         return R.ok().put("data", page);
     }
 
@@ -256,7 +242,7 @@ public class NewsController {
         String userId = request.getSession().getAttribute("userId").toString();
         String inteltypeColumn = "typename";
         // 查询收藏集合
-        List<StoreupEntity> storeups = storeupService.selectList(new EntityWrapper<StoreupEntity>().eq("type", 1).eq("userid", userId).eq("tablename", "news").orderBy("addtime", false));
+        List<StoreupEntity> storeups = storeupService.list(new QueryWrapper<StoreupEntity>().eq("type", 1).eq("userid", userId).eq("tablename", "news").orderByDesc("addtime"));
         List<String> inteltypes = new ArrayList<String>();
         Integer limit = params.get("limit")==null?10:Integer.parseInt(params.get("limit").toString());
         List<NewsEntity> newsList = new ArrayList<NewsEntity>();
@@ -266,14 +252,14 @@ public class NewsController {
             for(StoreupEntity s : storeups) {
                 if(typeList.contains(s.getInteltype())) continue;
                 typeList.add(s.getInteltype());
-                newsList.addAll(newsService.selectList(new EntityWrapper<NewsEntity>().eq(inteltypeColumn, s.getInteltype())));
+                newsList.addAll(newsService.list(new QueryWrapper<NewsEntity>().eq(inteltypeColumn, s.getInteltype())));
             }
         }
-        EntityWrapper<NewsEntity> ew = new EntityWrapper<NewsEntity>();
+        QueryWrapper<NewsEntity> wrapper = new QueryWrapper<NewsEntity>();
         params.put("sort", "id");
         params.put("order", "desc");
         // 根据协同结果查询结果并返回
-        PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, news), params), params));
+        PageUtils page = newsService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, news), params), params));
         List<NewsEntity> pageList = (List<NewsEntity>)page.getList();
         if(newsList.size()<limit) {
             int toAddNum = (limit-newsList.size())<=pageList.size()?(limit-newsList.size()):pageList.size();
@@ -296,10 +282,4 @@ public class NewsController {
         page.setList(newsList);
         return R.ok().put("data", page);
     }
-
-
-
-
-
-
 }

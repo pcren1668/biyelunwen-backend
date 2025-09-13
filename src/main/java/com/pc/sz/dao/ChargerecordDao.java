@@ -1,8 +1,9 @@
 package com.pc.sz.dao;
 
-import com.baomidou.mybatisplus.mapper.BaseMapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.pagination.Pagination;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.pc.sz.entity.ChargerecordEntity;
 import com.pc.sz.entity.view.ChargerecordView;
 import com.pc.sz.entity.vo.ChargerecordVO;
@@ -26,10 +27,8 @@ public interface ChargerecordDao extends BaseMapper<ChargerecordEntity> {
 
     List<ChargerecordView> selectListView(@Param("ew") Wrapper<ChargerecordEntity> wrapper);
 
-    List<ChargerecordView> selectListView(Pagination page, @Param("ew") Wrapper<ChargerecordEntity> wrapper);
-
+    IPage<ChargerecordView> selectListView(Page<ChargerecordView> page, Wrapper<ChargerecordEntity> wrapper);
 
     ChargerecordView selectView(@Param("ew") Wrapper<ChargerecordEntity> wrapper);
-
 
 }

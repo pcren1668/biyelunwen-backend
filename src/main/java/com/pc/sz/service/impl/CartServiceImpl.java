@@ -1,9 +1,9 @@
 package com.pc.sz.service.impl;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.Page;
-import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.pc.sz.dao.CartDao;
 import com.pc.sz.entity.CartEntity;
 import com.pc.sz.entity.view.CartView;
@@ -18,23 +18,19 @@ import java.util.Map;
 
 @Service("cartService")
 public class CartServiceImpl extends ServiceImpl<CartDao, CartEntity> implements CartService {
-	
-	
+
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
-        Page<CartEntity> page = this.selectPage(
-                new Query<CartEntity>(params).getPage(),
-                new EntityWrapper<CartEntity>()
-        );
-        return new PageUtils(page);
+        Page<CartEntity> page = new Query<CartEntity>(params).getPage();
+        IPage<CartEntity> result = this.page(page);
+        return new PageUtils((Page<?>) result);
     }
-    
+
     @Override
 	public PageUtils queryPage(Map<String, Object> params, Wrapper<CartEntity> wrapper) {
-		  Page<CartView> page =new Query<CartView>(params).getPage();
-	        page.setRecords(baseMapper.selectListView(page,wrapper));
-	    	PageUtils pageUtil = new PageUtils(page);
-	    	return pageUtil;
+        Page<CartView> page = new Query<CartView>(params).getPage();
+        IPage<CartView> cartViewIPage = baseMapper.selectListView(page, wrapper);
+        return new PageUtils((Page<?>) cartViewIPage);
  	}
 
     
@@ -57,6 +53,4 @@ public class CartServiceImpl extends ServiceImpl<CartDao, CartEntity> implements
 	public CartView selectView(Wrapper<CartEntity> wrapper) {
 		return baseMapper.selectView(wrapper);
 	}
-
-
 }

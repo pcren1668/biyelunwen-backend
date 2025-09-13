@@ -3,9 +3,11 @@ package com.pc.sz.service.impl;
 
 
 
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.Page;
-import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.pc.sz.dao.ConfigDao;
 import com.pc.sz.entity.ConfigEntity;
 import com.pc.sz.service.ConfigService;
@@ -23,10 +25,8 @@ import java.util.Map;
 public class ConfigServiceImpl extends ServiceImpl<ConfigDao, ConfigEntity> implements ConfigService {
 	@Override
 	public PageUtils queryPage(Map<String, Object> params, Wrapper<ConfigEntity> wrapper) {
-		Page<ConfigEntity> page = this.selectPage(
-                new Query<ConfigEntity>(params).getPage(),
-                wrapper
-        );
-        return new PageUtils(page);
+		Page<ConfigEntity> page = new Query<ConfigEntity>(params).getPage();
+		IPage<ConfigEntity> result = this.page(page, wrapper);
+		return new PageUtils((Page<?>) result);
 	}
 }

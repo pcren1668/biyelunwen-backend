@@ -1,4 +1,4 @@
-package com.pc.sz.controller;
+package com.pc.sz.controller.home;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

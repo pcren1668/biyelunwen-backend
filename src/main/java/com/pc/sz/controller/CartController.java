@@ -1,6 +1,6 @@
 package com.pc.sz.controller;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.annotation.IgnoreAuth;
 import com.pc.sz.entity.CartEntity;
 import com.pc.sz.entity.view.CartView;
@@ -43,11 +43,10 @@ public class CartController {
             cart.setUserid((Long)request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<CartEntity> ew = new EntityWrapper<CartEntity>();
-
+        QueryWrapper<CartEntity> wrapper = new QueryWrapper<CartEntity>();
 
         //查询结果
-		PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, cart), params), params));
+        PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, cart), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
@@ -62,26 +61,24 @@ public class CartController {
     public R list(@RequestParam Map<String, Object> params,CartEntity cart, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<CartEntity> ew = new EntityWrapper<CartEntity>();
+        QueryWrapper<CartEntity> wrapper = new QueryWrapper<CartEntity>();
 
         //查询结果
-		PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, cart), params), params));
+        PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, cart), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
         return R.ok().put("data", page);
     }
 
-
-
 	/**
      * 列表
      */
     @RequestMapping("/lists")
     public R list( CartEntity cart){
-       	EntityWrapper<CartEntity> ew = new EntityWrapper<CartEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( cart, "cart")); 
-        return R.ok().put("data", cartService.selectListView(ew));
+       	QueryWrapper<CartEntity> wrapper = new QueryWrapper<CartEntity>();
+      	wrapper.allEq(MPUtil.allEQMapPre( cart, "cart"));
+        return R.ok().put("data", cartService.selectListView(wrapper));
     }
 
 	 /**
@@ -89,9 +86,9 @@ public class CartController {
      */
     @RequestMapping("/query")
     public R query(CartEntity cart){
-        EntityWrapper< CartEntity> ew = new EntityWrapper< CartEntity>();
- 		ew.allEq(MPUtil.allEQMapPre( cart, "cart")); 
-		CartView cartView =  cartService.selectView(ew);
+        QueryWrapper<CartEntity> wrapper = new QueryWrapper<CartEntity>();
+ 		wrapper.allEq(MPUtil.allEQMapPre( cart, "cart"));
+		CartView cartView =  cartService.selectView(wrapper);
 		return R.ok("查询购物车表成功").put("data", cartView);
     }
 	
@@ -100,7 +97,7 @@ public class CartController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        CartEntity cart = cartService.selectById(id);
+        CartEntity cart = cartService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(cart,deSens);
@@ -113,7 +110,7 @@ public class CartController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        CartEntity cart = cartService.selectById(id);
+        CartEntity cart = cartService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(cart,deSens);
@@ -127,7 +124,7 @@ public class CartController {
     public R save(@RequestBody CartEntity cart, HttpServletRequest request){
         //ValidatorUtils.validateEntity(cart);
     	cart.setUserid((Long)request.getSession().getAttribute("userId"));
-        cartService.insert(cart);
+        cartService.save(cart);
         return R.ok().put("data",cart.getId());
     }
     
@@ -137,7 +134,7 @@ public class CartController {
     @RequestMapping("/add")
     public R add(@RequestBody CartEntity cart, HttpServletRequest request){
         //ValidatorUtils.validateEntity(cart);
-        cartService.insert(cart);
+        cartService.save(cart);
         return R.ok().put("data",cart.getId());
     }
 
@@ -147,7 +144,7 @@ public class CartController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        CartEntity cart = cartService.selectOne(new EntityWrapper<CartEntity>().eq("", username));
+        CartEntity cart = cartService.getOne(new QueryWrapper<CartEntity>().eq("", username));
         return R.ok().put("data", cart);
     }
 
@@ -169,7 +166,7 @@ public class CartController {
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        cartService.deleteBatchIds(Arrays.asList(ids));
+        cartService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     
@@ -179,7 +176,7 @@ public class CartController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,CartEntity cart, HttpServletRequest request,String pre){
-        EntityWrapper<CartEntity> ew = new EntityWrapper<CartEntity>();
+        QueryWrapper<CartEntity> wrapper = new QueryWrapper<CartEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
@@ -199,7 +196,7 @@ public class CartController {
 		params.put("sort", "clicktime");
         params.put("order", "desc");
 
-		PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, cart), params), params));
+		PageUtils page = cartService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, cart), params), params));
         return R.ok().put("data", page);
     }
 }

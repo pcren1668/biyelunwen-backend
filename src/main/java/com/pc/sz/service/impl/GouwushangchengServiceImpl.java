@@ -1,9 +1,9 @@
 package com.pc.sz.service.impl;
 
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.Page;
-import com.baomidou.mybatisplus.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.pc.sz.dao.GouwushangchengDao;
 import com.pc.sz.entity.GouwushangchengEntity;
 import com.pc.sz.entity.view.GouwushangchengView;
@@ -18,36 +18,32 @@ import java.util.Map;
 
 @Service("gouwushangchengService")
 public class GouwushangchengServiceImpl extends ServiceImpl<GouwushangchengDao, GouwushangchengEntity> implements GouwushangchengService {
-	
-	
-    @Override
-    public PageUtils queryPage(Map<String, Object> params) {
-        Page<GouwushangchengEntity> page = this.selectPage(
-                new Query<GouwushangchengEntity>(params).getPage(),
-                new EntityWrapper<GouwushangchengEntity>()
-        );
-        return new PageUtils(page);
-    }
-    
-    @Override
-	public PageUtils queryPage(Map<String, Object> params, Wrapper<GouwushangchengEntity> wrapper) {
-		  Page<GouwushangchengView> page =new Query<GouwushangchengView>(params).getPage();
-	        page.setRecords(baseMapper.selectListView(page,wrapper));
-	    	PageUtils pageUtil = new PageUtils(page);
-	    	return pageUtil;
- 	}
 
-    
-    @Override
-	public List<GouwushangchengVO> selectListVO(Wrapper<GouwushangchengEntity> wrapper) {
- 		return baseMapper.selectListVO(wrapper);
+	@Override
+	public PageUtils queryPage(Map<String, Object> params) {
+		Page<GouwushangchengEntity> page = new Query<GouwushangchengEntity>(params).getPage();
+		IPage<GouwushangchengEntity> result = this.page(page);
+		return new PageUtils((Page<?>) result);
 	}
-	
+
+	@Override
+	public PageUtils queryPage(Map<String, Object> params, Wrapper<GouwushangchengEntity> wrapper) {
+		Page<GouwushangchengView> page = new Query<GouwushangchengView>(params).getPage();
+		IPage<GouwushangchengView> result = baseMapper.selectListView(page, wrapper);
+		return new PageUtils((Page<?>) result);
+	}
+
+
+	@Override
+	public List<GouwushangchengVO> selectListVO(Wrapper<GouwushangchengEntity> wrapper) {
+		return baseMapper.selectListVO(wrapper);
+	}
+
 	@Override
 	public GouwushangchengVO selectVO(Wrapper<GouwushangchengEntity> wrapper) {
- 		return baseMapper.selectVO(wrapper);
+		return baseMapper.selectVO(wrapper);
 	}
-	
+
 	@Override
 	public List<GouwushangchengView> selectListView(Wrapper<GouwushangchengEntity> wrapper) {
 		return baseMapper.selectListView(wrapper);
@@ -57,6 +53,4 @@ public class GouwushangchengServiceImpl extends ServiceImpl<GouwushangchengDao, 
 	public GouwushangchengView selectView(Wrapper<GouwushangchengEntity> wrapper) {
 		return baseMapper.selectView(wrapper);
 	}
-
-
 }

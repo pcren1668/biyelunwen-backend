@@ -1,6 +1,6 @@
 package com.pc.sz.entity.view;
 
-import com.baomidou.mybatisplus.annotations.TableName;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.pc.sz.entity.OrdersEntity;
 import org.springframework.beans.BeanUtils;
 

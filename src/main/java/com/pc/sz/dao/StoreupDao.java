@@ -1,8 +1,10 @@
 package com.pc.sz.dao;
 
-import com.baomidou.mybatisplus.mapper.BaseMapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.pagination.Pagination;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.pc.sz.entity.StoreupEntity;
 import com.pc.sz.entity.view.StoreupView;
 import com.pc.sz.entity.vo.StoreupVO;
@@ -19,17 +21,14 @@ import java.util.List;
  * @date 2025-04-07 19:06:44
  */
 public interface StoreupDao extends BaseMapper<StoreupEntity> {
-	
-	List<StoreupVO> selectListVO(@Param("ew") Wrapper<StoreupEntity> wrapper);
-	
-	StoreupVO selectVO(@Param("ew") Wrapper<StoreupEntity> wrapper);
-	
-	List<StoreupView> selectListView(@Param("ew") Wrapper<StoreupEntity> wrapper);
 
-	List<StoreupView> selectListView(Pagination page, @Param("ew") Wrapper<StoreupEntity> wrapper);
+	List<StoreupVO> selectListVO(@Param(Constants.WRAPPER) Wrapper<StoreupEntity> wrapper);
 
-	
-	StoreupView selectView(@Param("ew") Wrapper<StoreupEntity> wrapper);
-	
+	StoreupVO selectVO(@Param(Constants.WRAPPER) Wrapper<StoreupEntity> wrapper);
 
+	List<StoreupView> selectListView(@Param(Constants.WRAPPER) Wrapper<StoreupEntity> wrapper);
+
+	IPage<StoreupView> selectListView(Page<StoreupView> page, @Param(Constants.WRAPPER) Wrapper<StoreupEntity> wrapper);
+
+	StoreupView selectView(@Param(Constants.WRAPPER) Wrapper<StoreupEntity> wrapper);
 }

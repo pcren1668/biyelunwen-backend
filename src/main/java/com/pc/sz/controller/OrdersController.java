@@ -1,7 +1,7 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.OrdersEntity;
 import com.pc.sz.entity.view.OrdersView;
 import com.pc.sz.service.OrdersService;
@@ -31,16 +31,7 @@ import java.util.*;
 public class OrdersController {
     @Autowired
     private OrdersService ordersService;
-
-
-
-
-
-
     
-
-
-
     /**
      * 后台列表
      */
@@ -51,7 +42,7 @@ public class OrdersController {
             orders.setUserid((Long)request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
 
 
         //查询结果
@@ -70,7 +61,7 @@ public class OrdersController {
     public R list(@RequestParam Map<String, Object> params,OrdersEntity orders, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
 
         //查询结果
 		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, orders), params), params));
@@ -87,7 +78,7 @@ public class OrdersController {
      */
     @RequestMapping("/lists")
     public R list( OrdersEntity orders){
-       	EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+       	QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
       	ew.allEq(MPUtil.allEQMapPre( orders, "orders")); 
         return R.ok().put("data", ordersService.selectListView(ew));
     }
@@ -97,7 +88,7 @@ public class OrdersController {
      */
     @RequestMapping("/query")
     public R query(OrdersEntity orders){
-        EntityWrapper< OrdersEntity> ew = new EntityWrapper< OrdersEntity>();
+        QueryWrapper< OrdersEntity> ew = new QueryWrapper< OrdersEntity>();
  		ew.allEq(MPUtil.allEQMapPre( orders, "orders")); 
 		OrdersView ordersView =  ordersService.selectView(ew);
 		return R.ok("查询订单成功").put("data", ordersView);
@@ -108,7 +99,7 @@ public class OrdersController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        OrdersEntity orders = ordersService.selectById(id);
+        OrdersEntity orders = ordersService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(orders,deSens);
@@ -121,7 +112,7 @@ public class OrdersController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        OrdersEntity orders = ordersService.selectById(id);
+        OrdersEntity orders = ordersService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(orders,deSens);
@@ -138,7 +129,7 @@ public class OrdersController {
     public R save(@RequestBody OrdersEntity orders, HttpServletRequest request){
         //ValidatorUtils.validateEntity(orders);
     	orders.setUserid((Long)request.getSession().getAttribute("userId"));
-        ordersService.insert(orders);
+        ordersService.save(orders);
         return R.ok().put("data",orders.getId());
     }
     
@@ -148,7 +139,7 @@ public class OrdersController {
     @RequestMapping("/add")
     public R add(@RequestBody OrdersEntity orders, HttpServletRequest request){
         //ValidatorUtils.validateEntity(orders);
-        ordersService.insert(orders);
+        ordersService.save(orders);
         return R.ok().put("data",orders.getId());
     }
 
@@ -160,7 +151,7 @@ public class OrdersController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        OrdersEntity orders = ordersService.selectOne(new EntityWrapper<OrdersEntity>().eq("", username));
+        OrdersEntity orders = ordersService.getOne(new QueryWrapper<OrdersEntity>().eq("", username));
         return R.ok().put("data", orders);
     }
 
@@ -177,17 +168,13 @@ public class OrdersController {
         ordersService.updateById(orders);
         return R.ok();
     }
-
-
-
     
-
     /**
      * 删除
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        ordersService.deleteBatchIds(Arrays.asList(ids));
+        ordersService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     
@@ -197,7 +184,7 @@ public class OrdersController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,OrdersEntity orders, HttpServletRequest request,String pre){
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
@@ -220,12 +207,7 @@ public class OrdersController {
 		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, orders), params), params));
         return R.ok().put("data", page);
     }
-
-
-
-
-
-
+    
     /**
      * （按值统计）
      */
@@ -241,7 +223,7 @@ public class OrdersController {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("xColumn", xColumnName);
         params.put("yColumn", yColumnName);
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
             ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
             //获取结果
         List<Map<String, Object>> result = ordersService.selectValue(params, ew);
@@ -287,7 +269,7 @@ public class OrdersController {
         List<List<Map<String, Object>>> result2 = new ArrayList<List<Map<String,Object>>>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         //构建查询统计条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
             List<Map<String, Object>> result = ordersService.selectValue(params, ew);
@@ -319,7 +301,7 @@ public class OrdersController {
         params.put("yColumn", yColumnName);
         params.put("timeStatType", timeStatType);
         //构建查询统计条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
         ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
         List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, ew);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -352,7 +334,7 @@ public class OrdersController {
         List<List<Map<String, Object>>> result2 = new ArrayList<List<Map<String,Object>>>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         //构建查询统计条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
             List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, ew);
@@ -382,7 +364,7 @@ public class OrdersController {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("column", columnName);
         //构建查询统计条件
-        EntityWrapper<OrdersEntity> ew = new EntityWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
         ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
         List<Map<String, Object>> result = ordersService.selectGroup(params, ew);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -394,10 +376,5 @@ public class OrdersController {
             }
         }
         return R.ok().put("data", result);
-    }    
-
-
-
-
-
+    }
 }

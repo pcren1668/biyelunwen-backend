@@ -1,7 +1,7 @@
 package com.pc.sz.service;
 
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.service.IService;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.pc.sz.entity.StoreupEntity;
 import com.pc.sz.entity.view.StoreupView;
 import com.pc.sz.entity.vo.StoreupVO;

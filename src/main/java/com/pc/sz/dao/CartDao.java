@@ -1,8 +1,10 @@
 package com.pc.sz.dao;
 
-import com.baomidou.mybatisplus.mapper.BaseMapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.pagination.Pagination;
+
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.pc.sz.entity.CartEntity;
 import com.pc.sz.entity.view.CartView;
 import com.pc.sz.entity.vo.CartVO;
@@ -26,10 +28,7 @@ public interface CartDao extends BaseMapper<CartEntity> {
 	
 	List<CartView> selectListView(@Param("ew") Wrapper<CartEntity> wrapper);
 
-	List<CartView> selectListView(Pagination page, @Param("ew") Wrapper<CartEntity> wrapper);
+	IPage<CartView> selectListView(Page<CartView> page, Wrapper<CartEntity> wrapper);
 
-	
 	CartView selectView(@Param("ew") Wrapper<CartEntity> wrapper);
-	
-
 }

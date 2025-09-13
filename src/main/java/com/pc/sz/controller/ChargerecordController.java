@@ -1,7 +1,7 @@
 package com.pc.sz.controller;
 
 import com.pc.sz.annotation.IgnoreAuth;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.pc.sz.entity.ChargerecordEntity;
 import com.pc.sz.entity.view.ChargerecordView;
 import com.pc.sz.service.ChargerecordService;
@@ -43,7 +43,7 @@ public class ChargerecordController {
             chargerecord.setUserid((Long)request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        EntityWrapper<ChargerecordEntity> ew = new EntityWrapper<ChargerecordEntity>();
+        QueryWrapper<ChargerecordEntity> ew = new QueryWrapper<ChargerecordEntity>();
 
 
         //查询结果
@@ -62,7 +62,7 @@ public class ChargerecordController {
     public R list(@RequestParam Map<String, Object> params,ChargerecordEntity chargerecord, 
 		HttpServletRequest request){
         //设置查询条件
-        EntityWrapper<ChargerecordEntity> ew = new EntityWrapper<ChargerecordEntity>();
+        QueryWrapper<ChargerecordEntity> ew = new QueryWrapper<ChargerecordEntity>();
 
         //查询结果
 		PageUtils page = chargerecordService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, chargerecord), params), params));
@@ -79,7 +79,7 @@ public class ChargerecordController {
      */
     @RequestMapping("/lists")
     public R list( ChargerecordEntity chargerecord){
-       	EntityWrapper<ChargerecordEntity> ew = new EntityWrapper<ChargerecordEntity>();
+       	QueryWrapper<ChargerecordEntity> ew = new QueryWrapper<ChargerecordEntity>();
       	ew.allEq(MPUtil.allEQMapPre( chargerecord, "chargerecord")); 
         return R.ok().put("data", chargerecordService.selectListView(ew));
     }
@@ -89,7 +89,7 @@ public class ChargerecordController {
      */
     @RequestMapping("/query")
     public R query(ChargerecordEntity chargerecord){
-        EntityWrapper< ChargerecordEntity> ew = new EntityWrapper< ChargerecordEntity>();
+        QueryWrapper< ChargerecordEntity> ew = new QueryWrapper< ChargerecordEntity>();
  		ew.allEq(MPUtil.allEQMapPre( chargerecord, "chargerecord")); 
 		ChargerecordView chargerecordView =  chargerecordService.selectView(ew);
 		return R.ok("查询充值记录表成功").put("data", chargerecordView);
@@ -100,7 +100,7 @@ public class ChargerecordController {
      */
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
-        ChargerecordEntity chargerecord = chargerecordService.selectById(id);
+        ChargerecordEntity chargerecord = chargerecordService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(chargerecord,deSens);
@@ -113,7 +113,7 @@ public class ChargerecordController {
 	@IgnoreAuth
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
-        ChargerecordEntity chargerecord = chargerecordService.selectById(id);
+        ChargerecordEntity chargerecord = chargerecordService.getById(id);
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(chargerecord,deSens);
@@ -130,7 +130,7 @@ public class ChargerecordController {
     public R save(@RequestBody ChargerecordEntity chargerecord, HttpServletRequest request){
         //ValidatorUtils.validateEntity(chargerecord);
     	chargerecord.setUserid((Long)request.getSession().getAttribute("userId"));
-        chargerecordService.insert(chargerecord);
+        chargerecordService.save(chargerecord);
         return R.ok().put("data",chargerecord.getId());
     }
     
@@ -140,7 +140,7 @@ public class ChargerecordController {
     @RequestMapping("/add")
     public R add(@RequestBody ChargerecordEntity chargerecord, HttpServletRequest request){
         //ValidatorUtils.validateEntity(chargerecord);
-        chargerecordService.insert(chargerecord);
+        chargerecordService.save(chargerecord);
         return R.ok().put("data",chargerecord.getId());
     }
 
@@ -152,7 +152,7 @@ public class ChargerecordController {
     @RequestMapping("/security")
     @IgnoreAuth
     public R security(@RequestParam String username){
-        ChargerecordEntity chargerecord = chargerecordService.selectOne(new EntityWrapper<ChargerecordEntity>().eq("", username));
+        ChargerecordEntity chargerecord = chargerecordService.getOne(new QueryWrapper<ChargerecordEntity>().eq("", username));
         return R.ok().put("data", chargerecord);
     }
 
@@ -169,17 +169,13 @@ public class ChargerecordController {
         chargerecordService.updateById(chargerecord);
         return R.ok();
     }
-
-
-
     
-
     /**
      * 删除
      */
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
-        chargerecordService.deleteBatchIds(Arrays.asList(ids));
+        chargerecordService.removeByIds(Arrays.asList(ids));
         return R.ok();
     }
     
@@ -189,7 +185,7 @@ public class ChargerecordController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,ChargerecordEntity chargerecord, HttpServletRequest request,String pre){
-        EntityWrapper<ChargerecordEntity> ew = new EntityWrapper<ChargerecordEntity>();
+        QueryWrapper<ChargerecordEntity> ew = new QueryWrapper<ChargerecordEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
@@ -212,12 +208,5 @@ public class ChargerecordController {
 		PageUtils page = chargerecordService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, chargerecord), params), params));
         return R.ok().put("data", page);
     }
-
-
-
-
-
-
-
 
 }

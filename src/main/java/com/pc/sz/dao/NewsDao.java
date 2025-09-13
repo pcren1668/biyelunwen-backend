@@ -1,8 +1,10 @@
 package com.pc.sz.dao;
 
-import com.baomidou.mybatisplus.mapper.BaseMapper;
-import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.baomidou.mybatisplus.plugins.pagination.Pagination;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.pc.sz.entity.NewsEntity;
 import com.pc.sz.entity.view.NewsView;
 import com.pc.sz.entity.vo.NewsVO;
@@ -19,17 +21,14 @@ import java.util.List;
  * @date 2025-04-07 19:06:44
  */
 public interface NewsDao extends BaseMapper<NewsEntity> {
-	
-	List<NewsVO> selectListVO(@Param("ew") Wrapper<NewsEntity> wrapper);
-	
-	NewsVO selectVO(@Param("ew") Wrapper<NewsEntity> wrapper);
-	
-	List<NewsView> selectListView(@Param("ew") Wrapper<NewsEntity> wrapper);
 
-	List<NewsView> selectListView(Pagination page, @Param("ew") Wrapper<NewsEntity> wrapper);
+	List<NewsVO> selectListVO(@Param(Constants.WRAPPER) Wrapper<NewsEntity> wrapper);
 
-	
-	NewsView selectView(@Param("ew") Wrapper<NewsEntity> wrapper);
-	
+	NewsVO selectVO(@Param(Constants.WRAPPER) Wrapper<NewsEntity> wrapper);
 
+	List<NewsView> selectListView(@Param(Constants.WRAPPER) Wrapper<NewsEntity> wrapper);
+
+	IPage<NewsView> selectListView(Page<NewsView> page, @Param(Constants.WRAPPER) Wrapper<NewsEntity> wrapper);
+
+	NewsView selectView(@Param(Constants.WRAPPER) Wrapper<NewsEntity> wrapper);
 }
