@@ -33,6 +33,4 @@ public class ValidatorUtils {
             throw new EIException(constraint.getMessage());
         }
     }
-    
-    
 }

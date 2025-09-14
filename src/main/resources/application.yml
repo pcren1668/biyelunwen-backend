@@ -27,9 +27,6 @@ spring:
   #        password: 123456
   documentation:
     auto-startup: false
-  swagger:
-    enabled: true
-    path: /swagger-ui
   servlet:
     multipart:
       max-file-size: 100MB
@@ -39,6 +36,17 @@ spring:
   web:
     resources:
       static-locations: classpath:/META-INF/resources/,classpath:/static/
+
+# 添加 SpringDoc 配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  packages-to-scan: com.pc.sz.controller
+  paths-to-match: /**
+
+
 
 
 #mybatis
@@ -58,8 +66,6 @@ mybatis-plus:
     #逻辑删除配置
     logic-delete-value: -1
     logic-not-delete-value: 0
-    #自定义SQL注入器
-    sql-injector: com.baomidou.mybatisplus.mapper.LogicSqlInjector
   configuration:
     map-underscore-to-camel-case: true
     cache-enabled: false

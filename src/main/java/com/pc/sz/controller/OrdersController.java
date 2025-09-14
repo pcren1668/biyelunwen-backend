@@ -42,11 +42,10 @@ public class OrdersController {
             orders.setUserid((Long)request.getSession().getAttribute("userId"));
         }
         //设置查询条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
-
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
 
         //查询结果
-		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, orders), params), params));
+		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, orders), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
@@ -61,26 +60,24 @@ public class OrdersController {
     public R list(@RequestParam Map<String, Object> params,OrdersEntity orders, 
 		HttpServletRequest request){
         //设置查询条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
 
         //查询结果
-		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, orders), params), params));
+		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, orders), params), params));
         Map<String, String> deSens = new HashMap<>();
         //给需要脱敏的字段脱敏
         DeSensUtil.desensitize(page,deSens);
         return R.ok().put("data", page);
     }
 
-
-
 	/**
      * 列表
      */
     @RequestMapping("/lists")
     public R list( OrdersEntity orders){
-       	QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( orders, "orders")); 
-        return R.ok().put("data", ordersService.selectListView(ew));
+       	QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
+      	wrapper.allEq(MPUtil.allEQMapPre( orders, "orders"));
+        return R.ok().put("data", ordersService.selectListView(wrapper));
     }
 
 	 /**
@@ -88,9 +85,9 @@ public class OrdersController {
      */
     @RequestMapping("/query")
     public R query(OrdersEntity orders){
-        QueryWrapper< OrdersEntity> ew = new QueryWrapper< OrdersEntity>();
- 		ew.allEq(MPUtil.allEQMapPre( orders, "orders")); 
-		OrdersView ordersView =  ordersService.selectView(ew);
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
+ 		wrapper.allEq(MPUtil.allEQMapPre( orders, "orders"));
+		OrdersView ordersView =  ordersService.selectView(wrapper);
 		return R.ok("查询订单成功").put("data", ordersView);
     }
 	
@@ -118,9 +115,6 @@ public class OrdersController {
         DeSensUtil.desensitize(orders,deSens);
         return R.ok().put("data", orders);
     }
-    
-
-
 
     /**
      * 后台保存
@@ -143,8 +137,6 @@ public class OrdersController {
         return R.ok().put("data",orders.getId());
     }
 
-
-
      /**
      * 获取用户密保
      */
@@ -154,7 +146,6 @@ public class OrdersController {
         OrdersEntity orders = ordersService.getOne(new QueryWrapper<OrdersEntity>().eq("", username));
         return R.ok().put("data", orders);
     }
-
 
     /**
      * 修改
@@ -184,7 +175,7 @@ public class OrdersController {
 	@IgnoreAuth
     @RequestMapping("/autoSort")
     public R autoSort(@RequestParam Map<String, Object> params,OrdersEntity orders, HttpServletRequest request,String pre){
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
         Map<String, Object> newMap = new HashMap<String, Object>();
         Map<String, Object> param = new HashMap<String, Object>();
         // 组装参数
@@ -204,7 +195,7 @@ public class OrdersController {
 		params.put("sort", "clicktime");
         params.put("order", "desc");
 
-		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, orders), params), params));
+		PageUtils page = ordersService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(wrapper, orders), params), params));
         return R.ok().put("data", page);
     }
     
@@ -223,10 +214,11 @@ public class OrdersController {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("xColumn", xColumnName);
         params.put("yColumn", yColumnName);
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
-            ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
-            //获取结果
-        List<Map<String, Object>> result = ordersService.selectValue(params, ew);
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
+        // 修复警告：使用 Arrays.asList() 替代数组
+        wrapper.in("status", Arrays.asList("已支付","已发货","已完成")).ne("type",2);
+        //获取结果
+        List<Map<String, Object>> result = ordersService.selectValue(params, wrapper);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {
@@ -269,10 +261,10 @@ public class OrdersController {
         List<List<Map<String, Object>>> result2 = new ArrayList<List<Map<String,Object>>>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         //构建查询统计条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
-            List<Map<String, Object>> result = ordersService.selectValue(params, ew);
+            List<Map<String, Object>> result = ordersService.selectValue(params, wrapper);
             for(Map<String, Object> m : result) {
                 for(String k : m.keySet()) {
                     if(m.get(k) instanceof Date) {
@@ -301,9 +293,10 @@ public class OrdersController {
         params.put("yColumn", yColumnName);
         params.put("timeStatType", timeStatType);
         //构建查询统计条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
-        ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
-        List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, ew);
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
+        // 修复警告：使用 Arrays.asList() 替代数组
+        wrapper.in("status", Arrays.asList("已支付","已发货","已完成")).ne("type",2);
+        List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, wrapper);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {
@@ -334,10 +327,10 @@ public class OrdersController {
         List<List<Map<String, Object>>> result2 = new ArrayList<List<Map<String,Object>>>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         //构建查询统计条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
         for(int i=0;i<yColumnNames.length;i++) {
             params.put("yColumn", yColumnNames[i]);
-            List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, ew);
+            List<Map<String, Object>> result = ordersService.selectTimeStatValue(params, wrapper);
             for(Map<String, Object> m : result) {
                 for(String k : m.keySet()) {
                     if(m.get(k) instanceof Date) {
@@ -364,9 +357,10 @@ public class OrdersController {
         Map<String, Object> params = new HashMap<String, Object>();
         params.put("column", columnName);
         //构建查询统计条件
-        QueryWrapper<OrdersEntity> ew = new QueryWrapper<OrdersEntity>();
-        ew.in("status", new String[]{"已支付","已发货","已完成"}).ne("type",2);
-        List<Map<String, Object>> result = ordersService.selectGroup(params, ew);
+        QueryWrapper<OrdersEntity> wrapper = new QueryWrapper<OrdersEntity>();
+        // 修复警告：使用 Arrays.asList() 替代数组
+        wrapper.in("status", Arrays.asList("已支付","已发货","已完成")).ne("type",2);
+        List<Map<String, Object>> result = ordersService.selectGroup(params, wrapper);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         for(Map<String, Object> m : result) {
             for(String k : m.keySet()) {

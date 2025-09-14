@@ -1,5 +1,5 @@
+/*
 package com.pc.sz.interceptor;
-
 
 import com.alibaba.fastjson.JSONObject;
 import com.pc.sz.annotation.IgnoreAuth;
@@ -19,10 +19,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
 
+*/
 /**
  * 权限(Token)验证
- */
-//@Component
+ *//*
+
+@Component
 @Slf4j
 public class AuthorizationInterceptor implements HandlerInterceptor {
 
@@ -40,11 +42,22 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         response.setHeader("Access-Control-Allow-Credentials", "true");
         response.setHeader("Access-Control-Allow-Headers", "x-requested-with,request-source,Token, Origin,imgType, Content-Type, cache-control,postman-token,Cookie, Accept,authorization");
         response.setHeader("Access-Control-Allow-Origin", request.getHeader("Origin"));
-        // 在原有代码的OPTIONS判断后添加,防开 api 文档
+
+        // 获取请求URI
         String requestURI = request.getRequestURI();
-        if (requestURI.endsWith("/api/doc.html") || requestURI.endsWith("/api/doc/")) {
-            log.info("Document accessed by IP: {}", request.getRemoteAddr());
-            return true; // 放行文档请求
+        String contextPath = request.getContextPath();
+
+        // 放行 Swagger UI 和相关资源
+        if (requestURI.startsWith(contextPath + "/swagger-ui") ||
+            requestURI.startsWith(contextPath + "/swagger-resources") ||
+            requestURI.startsWith(contextPath + "/v2/api-docs") ||
+            requestURI.startsWith(contextPath + "/v3/api-docs") ||
+            requestURI.startsWith(contextPath + "/webjars") ||
+            requestURI.equals(contextPath + "/swagger-ui.html") ||
+            requestURI.equals(contextPath + "/doc.html") ||
+            requestURI.equals(contextPath + "/favicon.ico") ||
+            requestURI.equals(contextPath + "/error")) {  // 添加对 /error 的放行
+            return true;
         }
 
         // 跨域时会首先发送一个OPTIONS请求，这里我们给OPTIONS请求直接返回正常状态
@@ -63,9 +76,11 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         //从header中获取token
         String token = request.getHeader(LOGIN_TOKEN_KEY);
 
-        /**
+        */
+/**
          * 不需要验证权限的方法直接放过
-         */
+         *//*
+
         if (annotation != null) {
             return true;
         }
@@ -94,7 +109,7 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
                 writer.close();
             }
         }
-//				throw new EIException("请检查是否授予权限，请求将跳转登录页面！", 401);
         return false;
     }
 }
+*/

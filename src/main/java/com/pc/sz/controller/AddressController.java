@@ -10,8 +10,6 @@ import com.pc.sz.utils.DeSensUtil;
 import com.pc.sz.utils.MPUtil;
 import com.pc.sz.utils.PageUtils;
 import com.pc.sz.utils.R;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
