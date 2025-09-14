@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.OrdersDao;
+import com.pc.sz.mapper.OrdersDao;
 import com.pc.sz.entity.OrdersEntity;
 import com.pc.sz.entity.view.OrdersView;
 import com.pc.sz.entity.vo.OrdersVO;

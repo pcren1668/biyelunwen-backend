@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.TokenDao;
+import com.pc.sz.mapper.TokenDao;
 import com.pc.sz.entity.TokenEntity;
 import com.pc.sz.service.TokenService;
 import com.pc.sz.utils.CommonUtil;

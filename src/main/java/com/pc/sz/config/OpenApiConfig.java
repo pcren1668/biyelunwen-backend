@@ -13,12 +13,12 @@ public class OpenApiConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("毕业论文系统 API文档")
-                        .version("1.0")
-                        .description("购物商城系统接口文档")
+                        .title("毕业论文 Docker分布式容器电商购物系统 API文档")
+                        .version("1.0.0")
+                        .description("电商购物系统接口文档")
                         .contact(new Contact()
-                                .name("开发者")
+                                .name("任鹏程")
                                 .url("http://localhost:8080")
-                                .email("email@example.com")));
+                                .email("yanxuan4612@outlook.com")));
     }
 }

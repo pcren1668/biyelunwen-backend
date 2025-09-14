@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.CartDao;
+import com.pc.sz.mapper.CartDao;
 import com.pc.sz.entity.CartEntity;
 import com.pc.sz.entity.view.CartView;
 import com.pc.sz.entity.vo.CartVO;

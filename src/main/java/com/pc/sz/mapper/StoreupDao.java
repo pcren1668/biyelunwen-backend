@@ -1,4 +1,4 @@
-package com.pc.sz.dao;
+package com.pc.sz.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;

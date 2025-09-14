@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.UsersDao;
+import com.pc.sz.mapper.UsersDao;
 import com.pc.sz.entity.UsersEntity;
 import com.pc.sz.service.UsersService;
 import com.pc.sz.utils.PageUtils;

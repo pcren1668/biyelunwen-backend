@@ -6,7 +6,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.ChargerecordDao;
+import com.pc.sz.mapper.ChargerecordDao;
 import com.pc.sz.entity.ChargerecordEntity;
 import com.pc.sz.entity.view.ChargerecordView;
 import com.pc.sz.entity.vo.ChargerecordVO;

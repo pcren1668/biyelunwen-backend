@@ -8,7 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.ConfigDao;
+import com.pc.sz.mapper.ConfigDao;
 import com.pc.sz.entity.ConfigEntity;
 import com.pc.sz.service.ConfigService;
 import com.pc.sz.utils.PageUtils;

@@ -2,7 +2,7 @@
 package com.pc.sz.service.impl;
 
 
-import com.pc.sz.dao.CommonDao;
+import com.pc.sz.mapper.CommonDao;
 import com.pc.sz.service.CommonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

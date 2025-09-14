@@ -1,5 +1,5 @@
 
-package com.pc.sz.dao;
+package com.pc.sz.mapper;
 
 import java.util.List;
 import java.util.Map;

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.pc.sz.dao.YonghuDao;
+import com.pc.sz.mapper.YonghuDao;
 import com.pc.sz.entity.YonghuEntity;
 import com.pc.sz.entity.view.YonghuView;
 import com.pc.sz.entity.vo.YonghuVO;
